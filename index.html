@@ -1117,7 +1117,7 @@ footer{background:var(--ink); border-top:1px solid var(--hairline); padding:60px
     </div>
 
     <div class="review-cta reveal">
-      <button class="btn btn-gold" id="openReviewForm" data-i18n="btnWriteReview">Write a Review</button>
+      <a class="btn btn-gold" href="https://g.page/r/Ce3Yor8glmoaEBM/review" target="_blank" rel="noopener noreferrer" data-i18n="btnWriteReview">Write a Review</a>
     </div>
 
     <div class="review-form-overlay" id="reviewFormOverlay">
@@ -1982,12 +1982,8 @@ function renderReviews(dict){
   observeReveals();
 }
 
-// Modal open/close
+// Review CTA now opens the official Google Maps review form directly.
 const reviewFormOverlay = document.getElementById('reviewFormOverlay');
-document.getElementById('openReviewForm').addEventListener('click', ()=>{
-  reviewFormOverlay.classList.add('open');
-  document.getElementById('reviewFormStatus').classList.remove('show');
-});
 document.getElementById('closeReviewForm').addEventListener('click', ()=>{
   reviewFormOverlay.classList.remove('open');
 });
