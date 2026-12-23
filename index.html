@@ -54,8 +54,12 @@
   --bounce:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-html{scroll-behavior:smooth;}
+html{
+  width:100%; max-width:100%; overflow-x:hidden;
+  scroll-behavior:smooth;
+}
 body{
+  width:100%; max-width:100%; overflow-x:hidden;
   background:var(--ink);
   color:var(--paper);
   font-family:var(--sans);
@@ -277,11 +281,12 @@ nav{display:flex; align-items:center; justify-content:space-between; gap:14px;}
 
 /* auto-scrolling marquee */
 .marquee-strip{
-  overflow:hidden; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);
+  width:100%; max-width:100%; overflow:hidden; position:relative; contain:paint;
+  border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline);
   background:var(--charcoal); padding:16px 0;
 }
 .marquee-track{
-  display:flex; align-items:center; gap:40px; width:max-content;
+  display:flex; align-items:center; gap:40px; width:max-content; max-width:none; flex-shrink:0;
   animation:marqueeScroll 26s linear infinite;
 }
 .marquee-track span{
@@ -684,7 +689,7 @@ footer{background:var(--ink); border-top:1px solid var(--hairline); padding:60px
 .footer-credit a:hover{color:var(--gold-bright);}
 
 /* floating buttons */
-.floating-actions{position:fixed; right:20px; bottom:20px; z-index:900; display:flex; flex-direction:column; gap:12px;}
+.floating-actions{position:fixed; right:clamp(12px, 4vw, 20px); bottom:20px; z-index:900; display:flex; flex-direction:column; gap:12px; max-width:calc(100vw - 24px);}
 .fab{
   width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center;
   box-shadow:0 10px 26px -8px rgba(0,0,0,.6); transition:transform .5s var(--bounce);
@@ -709,6 +714,8 @@ footer{background:var(--ink); border-top:1px solid var(--hairline); padding:60px
 
 @media (max-width:760px){
   .floating-actions{bottom:24px;}
+  /* Keep off-canvas reveal transforms from widening the initial mobile viewport. */
+  .slide-left, .slide-right{transform:translateX(0);}
 }
 
 /* ============================================================
