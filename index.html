@@ -493,7 +493,8 @@ nav{display:flex; align-items:center; justify-content:space-between; gap:14px;}
 .view-all-row{display:flex; justify-content:center; margin-top:34px;}
 
 /* video showcase */
-.video-showcase{background:var(--ink);}
+ .video-showcase{background:var(--ink);}
+.video-filter-row{margin-bottom:30px;}
 .video-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px;}
 .video-card{position:relative; aspect-ratio:16/10; background:linear-gradient(160deg,#201a13,#120f0b); border:1px solid var(--hairline); overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer;}
 .video-card .video-poster{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .8s var(--ease);}
@@ -932,6 +933,7 @@ footer{background:var(--ink); border-top:1px solid var(--hairline); padding:60px
       <span class="eyebrow" data-i18n="vidEyebrow">Watch</span>
       <h2 class="h2" data-i18n="vidTitle">Video Showcase</h2>
     </div>
+    <div class="filter-row video-filter-row" id="videoFilterRow" aria-label="Video categories"></div>
     <div class="video-grid" id="videoGrid">
       <div class="video-card"><span class="carousel-loading" data-i18n="galleryLoading">Loading photos...</span></div>
     </div>
@@ -1252,9 +1254,8 @@ const CONFIG = {
 /* ============================================================
    PORTFOLIO GALLERY — powered by Cloudinary (live photos)
    Tag each photo with ONE category tag to make it appear in
-   Portfolio: wedding | pre-wedding | cinematic | drone | album
-   "All" is automatically the combination of all 5 categories —
-   no extra tag needed for that.
+   Portfolio: wedding | pre-wedding | album
+   "All" is automatically the combination of these 3 photo categories.
    ============================================================ */
 const CLOUDINARY_CLOUD_NAME = "dhss9ofs";
 
@@ -1264,19 +1265,16 @@ const CLOUDINARY_CLOUD_NAME = "dhss9ofs";
      about         → About carousel
      wedding       → Portfolio: Weddings
      pre-wedding   → Portfolio: Pre-Wedding
-     cinematic     → Portfolio: Cinematic
-     drone         → Portfolio: Drone
      album         → Portfolio: Albums
-     video         → Video Showcase
-   Tag a photo with any ONE (or more) of the 5 category tags
-   above and it automatically appears under "All" AND under that
-   specific category tab — no separate/extra tag needed.
+     video         → Video Showcase: All Videos
+     cinematic     → Video Showcase: Cinematic Videos
+     drone         → Video Showcase: Drone Videos
+   For videos, tag the asset with "video" and its category tag
+   ("cinematic" or "drone"). Video categories use video/list, never image/list.
    ============================================================ */
 const CLOUDINARY_CATEGORY_TAGS = {
   catWeddings: "wedding",
   catPreWedding: "pre-wedding",
-  catCinematic: "cinematic",
-  catDrone: "drone",
   catAlbums: "album"
 };
 
@@ -1297,6 +1295,10 @@ const CLOUDINARY_HERO_TAG = "hero";
    loads and plays the video inline.
    ============================================================ */
 const CLOUDINARY_VIDEO_TAG = "video";
+const CLOUDINARY_VIDEO_CATEGORY_TAGS = {
+  videoCatCinematic: "cinematic",
+  videoCatDrone: "drone"
+};
 
 /* ============================================================
    CLIENT REVIEWS — add approved reviews here after you receive
@@ -1338,7 +1340,7 @@ const SERVICES = [
   {icon:filmIcon, t:'svc11t', d:'svc11d'}
 ];
 const WHY = ['why1','why2','why3','why4','why5'];
-const GALLERY_CATS = ['catAll','catWeddings','catPreWedding','catCinematic','catDrone','catAlbums'];
+const GALLERY_CATS = ['catAll','catWeddings','catPreWedding','catAlbums'];
 
 /* ============================================================
    TRANSLATIONS
@@ -1374,7 +1376,8 @@ const I18N = {
     exp3t:"Professional Photography", exp3d:"Beautiful candid and traditional moments captured naturally.",
     exp4t:"Wedding Albums", exp4d:"Preserve your memories in a professionally designed wedding album.",
     portEyebrow:"Our Work", portTitle:"Portfolio",
-    catAll:"All", catWeddings:"Weddings", catPreWedding:"Pre-Wedding", catCandid:"Candid", catCinematic:"Cinematic", catDrone:"Drone", catAlbums:"Albums",
+    catAll:"All", catWeddings:"Weddings", catPreWedding:"Pre-Wedding", catAlbums:"Albums",
+    videoCatAll:"All Videos", videoCatCinematic:"Cinematic", videoCatDrone:"Drone",
     galleryLoading:"Loading photos...", galleryEmpty:"No photos in this category yet — check back soon.", galleryError:"Photos could not be loaded right now. Please try again shortly.",
     btnViewAll:"View All", btnHide:"Hide",
     galleryNote:"Note for editing: Replace these placeholder tiles with Vikash Sharma Production's actual photographs and videos.",
@@ -1446,7 +1449,8 @@ const I18N = {
     exp3t:"पेशेवर फोटोग्राफी", exp3d:"स्वाभाविक रूप से कैद किए गए सुंदर कैंडिड और पारंपरिक पल।",
     exp4t:"वेडिंग एल्बम", exp4d:"अपनी यादों को पेशेवर ढंग से डिज़ाइन की गई वेडिंग एल्बम में संजोएं।",
     portEyebrow:"हमारा काम", portTitle:"पोर्टफोलियो",
-    catAll:"सभी", catWeddings:"शादियां", catPreWedding:"प्री-वेडिंग", catCandid:"कैंडिड", catCinematic:"सिनेमैटिक", catDrone:"ड्रोन", catAlbums:"एल्बम",
+    catAll:"सभी", catWeddings:"शादियां", catPreWedding:"प्री-वेडिंग", catAlbums:"एल्बम",
+    videoCatAll:"सभी वीडियो", videoCatCinematic:"सिनेमैटिक", videoCatDrone:"ड्रोन",
     galleryLoading:"फ़ोटो लोड हो रही हैं...", galleryEmpty:"इस श्रेणी में अभी कोई फ़ोटो नहीं है — जल्द ही देखें।", galleryError:"फ़ोटो अभी लोड नहीं हो पाईं। कृपया थोड़ी देर बाद फिर कोशिश करें।",
     btnViewAll:"सभी देखें", btnHide:"छुपाएं",
     galleryNote:"संपादन नोट: इन प्लेसहोल्डर टाइलों को विकास शर्मा प्रोडक्शन की असली फ़ोटो और वीडियो से बदलें।",
@@ -1523,6 +1527,7 @@ document.querySelectorAll('[data-lang-btn]').forEach(btn=>{
    RENDER DYNAMIC SECTIONS (services, experience, gallery, video, why)
    ============================================================ */
 let activeFilter = 'catAll';
+let activeVideoFilter = 'videoCatAll';
 
 function renderDynamicSections(){
   const dict = I18N[currentLang];
@@ -1567,95 +1572,107 @@ function renderDynamicSections(){
   });
   renderGallery();
 
-  // Video showcase
+  // Video showcase category filters
+  const videoFilterRow = document.getElementById('videoFilterRow');
+  const videoCategories = ['videoCatAll', ...Object.keys(CLOUDINARY_VIDEO_CATEGORY_TAGS)];
+  videoFilterRow.innerHTML = videoCategories.map(c=>`
+    <button class="filter-btn ${c===activeVideoFilter?'active':''}" data-video-filter="${c}">${dict[c]}</button>`).join('');
+  videoFilterRow.querySelectorAll('[data-video-filter]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeVideoFilter = btn.getAttribute('data-video-filter');
+      videoExpanded = false;
+      videoFilterRow.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b===btn));
+      renderVideos();
+    });
+  });
   renderVideos();
 
   observeReveals();
 }
 
-let videoCache = null; // avoid re-fetching on every language switch
+let videoCache = {}; // Cache each Cloudinary video tag separately.
 const VIDEO_LIMIT = 3;
 let videoExpanded = false;
+let renderVideosRequest = 0;
+
+async function fetchVideoItems(tag){
+  if(videoCache[tag]) return videoCache[tag];
+  const data = await fetchJsonWithRetry(`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/list/${tag}.json`, 1);
+  videoCache[tag] = data.resources || [];
+  return videoCache[tag];
+}
+
+async function fetchAllShowcaseVideos(){
+  const tags = [CLOUDINARY_VIDEO_TAG, ...Object.values(CLOUDINARY_VIDEO_CATEGORY_TAGS)];
+  const lists = await Promise.all(tags.map(tag=>fetchVideoItems(tag).catch(err=>{
+    console.warn('Cloudinary video tag could not be loaded:', tag, err);
+    return [];
+  })));
+  const unique = new Map();
+  lists.flat().forEach(item=>unique.set(item.public_id, item));
+  return Array.from(unique.values()).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+}
 
 async function renderVideos(){
+  const requestId = ++renderVideosRequest;
   const videoGrid = document.getElementById('videoGrid');
   const viewAllRow = document.getElementById('videoViewAllRow');
   const dict = I18N[currentLang];
+  videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryLoading}</span></div>`;
+  viewAllRow.innerHTML = '';
 
-  if(!videoCache){
-    videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryLoading}</span></div>`;
-    try {
-      const data = await fetchJsonWithRetry(`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/list/${CLOUDINARY_VIDEO_TAG}.json`, 1);
-      videoCache = data.resources || [];
-    } catch(err){
-      console.error('Video showcase load error:', err);
-      videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryError}</span></div>`;
+  try {
+    const videos = activeVideoFilter === 'videoCatAll'
+      ? await fetchAllShowcaseVideos()
+      : await fetchVideoItems(CLOUDINARY_VIDEO_CATEGORY_TAGS[activeVideoFilter]);
+
+    if(requestId !== renderVideosRequest) return;
+    if(!videos.length){
+      videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryEmpty}</span></div>`;
       return;
     }
-  }
 
-  if(!videoCache.length){
-    videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryEmpty}</span></div>`;
-    viewAllRow.innerHTML = '';
-    return;
-  }
+    const visibleVideos = videoExpanded ? videos : videos.slice(0, VIDEO_LIMIT);
+    videoGrid.innerHTML = visibleVideos.map(item=>{
+      const posterUrl = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/f_auto,q_auto,c_fill,w_800,h_500/${item.public_id}.jpg`;
+      const videoUrl = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/f_auto,q_auto/${item.public_id}.mp4`;
+      return `
+      <div class="video-card reveal" data-video-url="${videoUrl}">
+        <div class="video-dim"></div>
+        <img class="video-poster" src="${posterUrl}" alt="Vikash Sharma Production video" loading="lazy" onload="this.classList.add('loaded')">
+        <div class="play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      </div>`;
+    }).join('');
 
-  const visibleVideos = videoExpanded ? videoCache : videoCache.slice(0, VIDEO_LIMIT);
-
-  videoGrid.innerHTML = visibleVideos.map(item=>{
-    const posterUrl = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/f_auto,q_auto,c_fill,w_800,h_500/${item.public_id}.jpg`;
-    const videoUrl = `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/f_auto,q_auto/${item.public_id}.mp4`;
-    return `
-    <div class="video-card reveal" data-video-url="${videoUrl}">
-      <div class="video-dim"></div>
-      <img class="video-poster" src="${posterUrl}" alt="Vikash Sharma Production video" loading="lazy" onload="this.classList.add('loaded')">
-      <div class="play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
-    </div>`;
-  }).join('');
-
-  if(videoCache.length > VIDEO_LIMIT){
-    if(!videoExpanded){
-      viewAllRow.innerHTML = `<button class="btn btn-ghost" id="videoViewAllBtn">${dict.btnViewAll} (${videoCache.length})</button>`;
-      document.getElementById('videoViewAllBtn').addEventListener('click', ()=>{
-        videoExpanded = true;
-        renderVideos();
-      });
-    } else {
-      viewAllRow.innerHTML = `<button class="btn btn-ghost" id="videoHideBtn">${dict.btnHide}</button>`;
-      document.getElementById('videoHideBtn').addEventListener('click', ()=>{
-        videoExpanded = false;
-        renderVideos();
-        document.getElementById('video-showcase')?.scrollIntoView({behavior:'smooth', block:'start'});
-      });
+    if(videos.length > VIDEO_LIMIT){
+      if(!videoExpanded){
+        viewAllRow.innerHTML = `<button class="btn btn-ghost" id="videoViewAllBtn">${dict.btnViewAll} (${videos.length})</button>`;
+        document.getElementById('videoViewAllBtn').addEventListener('click', ()=>{
+          videoExpanded = true;
+          renderVideos();
+        });
+      } else {
+        viewAllRow.innerHTML = `<button class="btn btn-ghost" id="videoHideBtn">${dict.btnHide}</button>`;
+        document.getElementById('videoHideBtn').addEventListener('click', ()=>{
+          videoExpanded = false;
+          renderVideos();
+          document.getElementById('video-showcase')?.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      }
     }
-  } else {
-    viewAllRow.innerHTML = '';
-  }
 
-  videoGrid.querySelectorAll('.video-card').forEach(card=>{
-    card.addEventListener('click', function playVideo(){
-      const url = card.getAttribute('data-video-url');
-      card.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
-      card.removeEventListener('click', playVideo);
+    videoGrid.querySelectorAll('.video-card[data-video-url]').forEach(card=>{
+      card.addEventListener('click', function playVideo(){
+        const url = card.getAttribute('data-video-url');
+        card.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        card.removeEventListener('click', playVideo);
+      });
     });
-  });
-
-  observeReveals();
-}
-
-const galleryCache = {}; // avoid re-fetching the same tag repeatedly
-
-async function fetchJsonWithRetry(url, retries){
-  try {
-    const response = await fetch(url);
-    if(!response.ok) throw new Error('HTTP ' + response.status);
-    return await response.json();
-  } catch(err) {
-    if(retries > 0){
-      await new Promise(res => setTimeout(res, 1200));
-      return fetchJsonWithRetry(url, retries - 1);
-    }
-    throw err;
+    observeReveals();
+  } catch(err){
+    if(requestId !== renderVideosRequest) return;
+    console.error('Video showcase load error:', err);
+    videoGrid.innerHTML = `<div class="video-card"><span class="carousel-loading">${dict.galleryError}</span></div>`;
   }
 }
 
