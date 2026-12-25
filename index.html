@@ -1691,6 +1691,7 @@ async function fetchJsonWithRetry(url, retries){
   }
 }
 
+const galleryCache = {}; // Cache Cloudinary portfolio photo lists by tag.
 const GALLERY_LIMIT = 6;
 let galleryExpanded = false;
 let currentGalleryPhotos = [];
